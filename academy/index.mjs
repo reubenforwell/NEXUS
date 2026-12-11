@@ -10,6 +10,9 @@ const resourceArtwork = {
   'SOPs & guidelines': { image: 'guideline', label: 'SOP & guideline' },
 };
 const date = value => new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeZone: 'Australia/Perth' }).format(new Date(value));
+const seminarDate = new Intl.DateTimeFormat('en-AU', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Australia/Perth',
+});
 const empty = () => ({
   stage: 0, completed: {}, interests: [], hours: 0, evidence: '', assessment: '',
   history: [], assigned: [], supervision: [], request: null, acknowledgements: [],
@@ -21,7 +24,19 @@ const read = () => {
     return {};
   }
 };
-const record = (records, id) => records[id] || empty();
+function record(records, id) {
+  if (records[id]) return records[id];
+  const learner = empty();
+  if (id === 'alex') {
+    const at = '2026-12-08T10:00:00+08:00';
+    const sampleResources = resources.filter(resource => ['mdma-lecture', 'escalation'].includes(resource.id));
+    learner.completed = Object.fromEntries(sampleResources.map(resource =>
+      [resource.id, { version: resource.version || 'demo', at }]));
+    learner.acknowledgements = sampleResources.filter(resource => resource.version).map(resource =>
+      ({ id: resource.id, version: resource.version, at }));
+  }
+  return learner;
+}
 const completed = (learner, resource) =>
   learner.completed[resource.id]?.version === (resource.version || 'demo');
 const progress = learner => required.filter(resource => completed(learner, resource)).length;
@@ -109,16 +124,18 @@ export function createAcademy(React) {
         node('img', { className: 'academy-resource-image', alt: '', loading: 'lazy', width: 480, height: 270,
           src: new URL('./images/' + artwork.image + '.webp', import.meta.url).href }),
         node('div', { className: 'academy-resource-body' },
-          node('small', { className: 'academy-meta' }, label, resource.version && ' · ' + resource.version),
+          node('div', { className: 'academy-item-meta' },
+            node('small', { className: 'academy-meta' }, label, resource.version && ' · ' + resource.version),
+            resource.isNew && node('span', { className: 'academy-badge academy-badge-new' }, 'New')),
           node('h3', null, resource.title),
-          node('p', null, resource.description),
           node('div', { className: 'academy-actions' },
             button(openResource === resource.id ? 'Close details' : 'View resource',
               () => setOpenResource(openResource === resource.id ? null : resource.id),
               { 'aria-expanded': openResource === resource.id }),
-            isComplete && node('span', { className: 'academy-badge' }, resource.version ? 'Acknowledged' : 'Recorded'),
+            isComplete && node('span', { className: 'academy-badge' }, resource.version ? 'Acknowledged' : 'Completed'),
             resource.required && node('span', { className: 'academy-muted' }, 'Required')),
           openResource === resource.id && node('div', { className: 'academy-resource-detail' },
+            node('p', null, resource.description),
             resource.videoUrl && node('video', { controls: true, preload: 'metadata', src: resource.videoUrl },
               resource.captionsUrl && node('track', { kind: 'captions', src: resource.captionsUrl, srcLang: 'en', label: 'English' })),
             resource.transcriptUrl && node('a', { href: resource.transcriptUrl }, 'Read transcript'),
@@ -192,10 +209,16 @@ export function createAcademy(React) {
 
     function seminarView() {
       return node('section', null, node('h2', null, 'Upcoming seminars'),
+        node('p', { className: 'academy-seminar-note' }, 'Illustrative schedule · Perth time (AWST)'),
         node('div', { className: 'academy-grid' }, ...seminars.map(seminar => {
           const interested = learner.interests.includes(seminar.id);
+          const upcoming = Date.parse(seminar.startsAt) > Date.now();
           return node('article', { className: 'academy-card', key: seminar.id },
-            node('small', { className: 'academy-meta' }, 'Date to be confirmed'), node('h3', null, seminar.title),
+            node('div', { className: 'academy-item-meta' },
+              node('time', { className: 'academy-meta', dateTime: seminar.startsAt },
+                seminarDate.format(new Date(seminar.startsAt))),
+              seminar.isNew && upcoming && node('span', { className: 'academy-badge academy-badge-new' }, 'New · Upcoming')),
+            node('h3', null, seminar.title),
             node('p', null, seminar.description),
             button(interested ? 'Withdraw interest' : 'Register interest', () => save('alex', current => ({
               ...current,

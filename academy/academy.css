@@ -71,11 +71,16 @@
 .academy progress::-webkit-progress-bar { background: #e9efee; }
 .academy progress::-webkit-progress-value { background: #237783; border-radius: 20px; }
 .academy progress::-moz-progress-bar { background: #237783; border-radius: 20px; }
-.academy-resource-grid { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); align-items: start; }
-.academy-resource-card { padding: 0; gap: 0; overflow: hidden; }
+.academy-resource-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  grid-auto-rows: 1fr;
+}
+.academy-resource-grid:has(.academy-resource-detail) { grid-auto-rows: auto; }
+.academy-resource-card { display: flex; flex-direction: column; padding: 0; gap: 0; overflow: hidden; }
 .academy-resource-image { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #e4eeeb; }
-.academy-resource-body { display: grid; gap: 8px; padding: 13px; width: 100%; min-width: 0; }
+.academy-resource-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 13px; min-width: 0; }
 .academy-resource-body .academy-meta { font-size: 11px; text-transform: uppercase; letter-spacing: .035em; }
+.academy-resource-body > .academy-actions { margin-top: auto; padding-top: 8px; border-top: 1px solid #dae7e2; }
 .academy-supervision-summary h2 { margin: 0; }
 .academy-supervision-stats, .academy-regional-chart { margin: 14px 0; }
 .academy-regional-chart { justify-items: stretch; }
@@ -103,3 +108,8 @@
 .academy-certificate-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-bottom: 1px solid #dae7e2; }
 .academy-certificate-list strong { font-size: inherit; }
 .academy-certificate-list small { display: block; color: var(--academy-muted); }
+
+.academy-item-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; width: 100%; }
+.academy-item-meta .academy-badge-new { background: #e5f2fb; color: #255978; font-size: 11px; white-space: nowrap; }
+.academy-resource-body > .academy-item-meta { min-height: 23px; }
+.academy p.academy-seminar-note { margin-bottom: 12px; }
